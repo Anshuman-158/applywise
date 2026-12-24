@@ -10,7 +10,7 @@ export const indeedAdapter: JobExtractorAdapter = {
   platform: 'indeed',
 
   matches(url: URL): boolean {
-    return url.hostname.includes('indeed.com');
+    return (url.hostname === 'indeed.com' || url.hostname.endsWith('.indeed.com'));
   },
 
   extract(doc: Document, url: URL): ExtractedJob | null {
