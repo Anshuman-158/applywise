@@ -61,13 +61,18 @@ export function App() {
   const [trackerRefresh, setTrackerRefresh] = useState(0);
   const [actionError, setActionError] = useState<string | null>(null);
 
-  // Clear stale analysis when user switches to a different job posting
+  // Preserve a restored tracker result only when its job and resume still match.
   useEffect(() => {
+    const currentContextKey = activeJob
+      ? `${activeJob.url}::${activeJob.description}::${selectedResumeId ?? ''}`
+      : null;
+    if (analysisContextKey && analysisContextKey === currentContextKey) return;
+
     setAnalysis(null);
     setOptimizations(null);
     setCoverLetter('');
     setSavedAppJobId(null);
-  }, [activeJob?.url, activeJob?.description, selectedResumeId]);
+  }, [activeJob?.url, activeJob?.description, selectedResumeId, analysisContextKey]);
 
   if (authLoading) {
     return <Spinner label="Checking session..." />;
