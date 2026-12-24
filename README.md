@@ -26,7 +26,7 @@ Instead of letting an LLM invent an arbitrary score, Gemini extracts and structu
    pnpm install
    ```
 2. **Configure Supabase:**
-   - Run the SQL migrations in `supabase/migrations/` (`0001_initial_schema.sql`, `0002_rls_policies.sql`, `0003_storage_buckets.sql`) in your Supabase project.
+   - Run the SQL migrations in `supabase/migrations/` (`0001_initial_schema.sql` through `0005_enforce_related_record_ownership.sql` (in numeric order)) in your Supabase project.
 3. **Configure Environment Variables:**
    - Copy `apps/server/.env.example` to `apps/server/.env` and fill in `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, and `GEMINI_API_KEY`.
    - Copy `apps/extension/.env.example` to `apps/extension/.env` and fill in `VITE_API_BASE_URL`, `VITE_SUPABASE_URL`, and `VITE_SUPABASE_ANON_KEY`.
