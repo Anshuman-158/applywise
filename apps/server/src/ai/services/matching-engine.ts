@@ -76,21 +76,11 @@ function hasSkillMatch(
     return true;
   }
 
-  for (const candidateSkill of corpus.skillSet) {
-    if (
-      candidateSkill.length >= 3 &&
-      normalized.length >= 3 &&
-      (candidateSkill.includes(normalized) || normalized.includes(candidateSkill))
-    ) {
-      return true;
-    }
-  }
-
-  // Fallback check against full resume text using safe word boundaries for alphanumeric terms
+  // Match complete skill tokens only; substring matching causes false positives
+  // (for example, Java inside JavaScript or C inside C++).
   const rawLower = targetSkill.toLowerCase().trim();
-  const escaped = rawLower.replace(/[.*+?^\${}()|[\]\\]/g, '\\$&');
-  const pattern = new RegExp(`(?:^|[^a-z0-9])${escaped}(?:$|[^a-z0-9])`, 'i');
-  return pattern.test(corpus.searchableText);
+  const escaped = rawLower.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\$&');
+  const pattern = new RegExp(`(?:^|[^a-z0-9+#.])${escaped}(?:$|[^a-z0-9+#.])`, 'i');
 }
 
 function partitionSkills(
