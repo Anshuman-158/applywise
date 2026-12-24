@@ -10,7 +10,7 @@ export const linkedInAdapter: JobExtractorAdapter = {
   platform: 'linkedin',
 
   matches(url: URL): boolean {
-    return url.hostname.includes('linkedin.com') && url.pathname.includes('/jobs');
+    return (url.hostname === 'linkedin.com' || url.hostname.endsWith('.linkedin.com')) && url.pathname.includes('/jobs');
   },
 
   extract(doc: Document, url: URL): ExtractedJob | null {
