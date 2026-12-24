@@ -27,7 +27,7 @@ function runExtraction(): ExtractedJob | null {
     return null;
   }
 
-  const signature = `${extracted.url}::${extracted.title}::${extracted.description.length}`;
+  const signature = `${extracted.url}::${extracted.title}::${extracted.company}::${extracted.location}::${extracted.description}`;
   if (signature !== lastSignature) {
     lastSignature = signature;
     void sendRuntimeMessage({
