@@ -25,6 +25,10 @@ describe('Platform Job Extraction Adapters', () => {
       'lever',
     );
     expect(resolveAdapterForUrl(new URL('https://news.ycombinator.com'))).toBeNull();
+    expect(resolveAdapterForUrl(new URL('https://linkedin.com.evil.example/jobs/view/1'))).toBeNull();
+    expect(resolveAdapterForUrl(new URL('https://indeed.com.evil.example/viewjob'))).toBeNull();
+    expect(resolveAdapterForUrl(new URL('https://greenhouse.io.evil.example/job/1'))).toBeNull();
+    expect(resolveAdapterForUrl(new URL('https://lever.co.evil.example/job/1'))).toBeNull();
   });
 
   it('extracts LinkedIn job details cleanly from DOM fixture', () => {
