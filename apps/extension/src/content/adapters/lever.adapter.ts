@@ -10,7 +10,7 @@ export const leverAdapter: JobExtractorAdapter = {
   platform: 'lever',
 
   matches(url: URL): boolean {
-    return url.hostname.includes('lever.co');
+    return (url.hostname === 'lever.co' || url.hostname.endsWith('.lever.co'));
   },
 
   extract(doc: Document, url: URL): ExtractedJob | null {
