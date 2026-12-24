@@ -43,3 +43,31 @@ create trigger on_resume_default_changed
   for each row
   when (new.is_default = true)
   execute function public.ensure_single_default_resume();
+
+-- Promote the most recently updated remaining resume when the default is deleted.
+create or replace function public.promote_default_resume_after_delete()
+returns trigger
+language plpgsql
+set search_path = public
+as $$
+begin
+  if old.is_default = true then
+    update public.resumes
+    set is_default = true
+    where id = (
+      select id
+      from public.resumes
+      where user_id = old.user_id
+      order by updated_at desc, created_at desc, id desc
+      limit 1
+    );
+  end if;
+  return old;
+end;
+$$;
+
+drop trigger if exists on_resume_default_deleted on public.resumes;
+create trigger on_resume_default_deleted
+  after delete on public.resumes
+  for each row
+  execute function public.promote_default_resume_after_delete();
