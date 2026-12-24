@@ -10,7 +10,7 @@ export const greenhouseAdapter: JobExtractorAdapter = {
   platform: 'greenhouse',
 
   matches(url: URL): boolean {
-    return url.hostname.includes('greenhouse.io');
+    return (url.hostname === 'greenhouse.io' || url.hostname.endsWith('.greenhouse.io'));
   },
 
   extract(doc: Document, url: URL): ExtractedJob | null {

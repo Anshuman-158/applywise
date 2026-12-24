@@ -28,7 +28,16 @@ export class JobsService {
   ): Promise<JobRecord> {
     const existing = await this.repo.findByUrl(accessToken, userId, extracted.url);
     if (existing && existing.jdText === extracted.description) {
-      return existing;
+      const location = extracted.location ?? 'Not specified';
+      if (
+        existing.title === extracted.title &&
+        existing.company === extracted.company &&
+        existing.location === location
+      ) {
+        return existing;
+      }
+      // Refresh changed listing metadata without repeating the AI analysis.
+      return this.repo.upsert(accessToken, userId, extracted, existing.structuredJob);
     }
 
     const structuredJob = await analyzeJobDescription({

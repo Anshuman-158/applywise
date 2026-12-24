@@ -66,9 +66,7 @@ export class ResumeService {
       // 4. Determine default flag
       const existing = await this.repo.listByUser(accessToken, userId);
       const shouldBeDefault = params.isDefault ?? existing.length === 0;
-      if (shouldBeDefault) {
-        await this.repo.clearDefaultFlag(accessToken, userId);
-      }
+      // The database trigger switches the default atomically when this row is inserted.
 
       // 5. Persist record
       return await this.repo.create(accessToken, {
@@ -102,10 +100,7 @@ export class ResumeService {
 
     const existing = await this.repo.listByUser(params.accessToken, params.userId);
     const shouldBeDefault = params.input.isDefault || existing.length === 0;
-    if (shouldBeDefault) {
-      await this.repo.clearDefaultFlag(params.accessToken, params.userId);
-    }
-
+    // The database trigger switches the default atomically when this row is inserted.
     return this.repo.create(params.accessToken, {
       userId: params.userId,
       title: params.input.title,
@@ -151,7 +146,7 @@ export class ResumeService {
     }
 
     if (params.input.isDefault === true) {
-      await this.repo.clearDefaultFlag(params.accessToken, params.userId);
+      // The database trigger clears the previous default in the same transaction.
       patch.is_default = true;
     } else if (params.input.isDefault === false) {
       patch.is_default = false;
@@ -176,10 +171,20 @@ export class ResumeService {
     resumeId: string,
   ): Promise<void> {
     const existing = await this.getResumeById(accessToken, userId, resumeId);
-    await this.repo.delete(accessToken, userId, resumeId);
+    const deleted = await this.repo.delete(accessToken, userId, resumeId);
+    if (!deleted) {
+      throw new NotFoundError('Resume not found');
+    }
 
     if (existing.storagePath) {
-      await storageService.deleteResumeFile(existing.storagePath);
+      try {
+        await storageService.deleteResumeFile(existing.storagePath);
+      } catch (cleanupErr) {
+        logger.warn(
+          { cleanupErr, storagePath: existing.storagePath },
+          'Resume record deleted but storage cleanup failed',
+        );
+      }
     }
   }
 }

@@ -40,7 +40,7 @@ import { useResumes } from './hooks/useResumes';
 type TabKey = 'match' | 'optimize' | 'cover-letter' | 'tracker' | 'chat' | 'resumes';
 
 export function App() {
-  const { user, loading: authLoading } = useAuth();
+  const { user, loading: authLoading, error: authError } = useAuth();
   const { resumes, selectedResumeId, selectResume, reload: reloadResumes } = useResumes(Boolean(user));
   const { tabState, activeJob, setManualJob, refreshFromTab, extracting, error: jobError } =
     useActiveJob();
@@ -49,6 +49,7 @@ export function App() {
   const [showManualForm, setShowManualForm] = useState(false);
 
   const [analysis, setAnalysis] = useState<MatchAnalysisResult | null>(null);
+  const [analysisContextKey, setAnalysisContextKey] = useState<string | null>(null);
   const [optimizations, setOptimizations] = useState<OptimizationSuggestions | null>(null);
   const [coverLetter, setCoverLetter] = useState('');
 
@@ -60,20 +61,30 @@ export function App() {
   const [trackerRefresh, setTrackerRefresh] = useState(0);
   const [actionError, setActionError] = useState<string | null>(null);
 
-  // Clear stale analysis when user switches to a different job posting
+  // Preserve a restored tracker result only when its job and resume still match.
   useEffect(() => {
+    const currentContextKey = activeJob
+      ? `${activeJob.url}::${activeJob.description}::${selectedResumeId ?? ''}`
+      : null;
+    if (analysisContextKey && analysisContextKey === currentContextKey) return;
+
     setAnalysis(null);
     setOptimizations(null);
     setCoverLetter('');
     setSavedAppJobId(null);
-  }, [activeJob?.url]);
+  }, [activeJob?.url, activeJob?.description, selectedResumeId, analysisContextKey]);
 
   if (authLoading) {
     return <Spinner label="Checking session..." />;
   }
 
   if (!user) {
-    return <AuthView />;
+    return (
+      <div className="space-y-2 p-3">
+        <ErrorBanner message={authError} onDismiss={() => {}} />
+        <AuthView />
+      </div>
+    );
   }
 
   async function handleRunMatch() {
@@ -154,6 +165,10 @@ export function App() {
   }
 
   function handleOpenSavedApplication(app: ApplicationRecord) {
+    const restoredResumeId = app.resumeId ?? selectedResumeId;
+    if (restoredResumeId && restoredResumeId !== selectedResumeId) {
+      void selectResume(restoredResumeId);
+    }
     setManualJob({
       title: app.title,
       company: app.company,
@@ -182,6 +197,7 @@ export function App() {
     setOptimizations(app.optimizations);
     setCoverLetter(app.coverLetter ?? '');
     setSavedAppJobId(app.jobId);
+    setAnalysisContextKey(`${app.jobUrl}::${app.jdText}::${restoredResumeId ?? ''}`);
     setActiveTab('match');
   }
 

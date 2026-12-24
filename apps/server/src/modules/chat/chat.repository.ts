@@ -37,13 +37,13 @@ export class ChatRepository {
       .select('*')
       .eq('user_id', userId)
       .eq('job_id', jobId)
-      .order('created_at', { ascending: true })
+      .order('created_at', { ascending: false })
       .limit(limit);
 
     if (error) {
       throw new ExternalServiceError(`Failed to fetch chat history: ${error.message}`);
     }
-    return ((data ?? []) as ChatMessageRow[]).map(mapRowToChatMessage);
+    return ((data ?? []) as ChatMessageRow[]).reverse().map(mapRowToChatMessage);
   }
 
   async createMessage(

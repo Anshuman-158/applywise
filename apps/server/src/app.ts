@@ -13,8 +13,12 @@ function isAllowedOrigin(origin: string | undefined, allowedPatterns: string[]):
   if (!origin) return true; // Allows server-to-server, curl, Supertest
   return allowedPatterns.some((pattern) => {
     if (pattern === '*') return true;
+    if (pattern === 'chrome-extension://*') {
+      return /^chrome-extension:\/\/[a-p]{32}$/.test(origin);
+    }
     if (pattern.endsWith('*')) {
-      return origin.startsWith(pattern.slice(0, -1));
+      const prefix = pattern.slice(0, -1);
+      return origin.startsWith(prefix) && origin.length > prefix.length;
     }
     return origin === pattern;
   });
