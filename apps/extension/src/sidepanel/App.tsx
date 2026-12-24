@@ -40,7 +40,7 @@ import { useResumes } from './hooks/useResumes';
 type TabKey = 'match' | 'optimize' | 'cover-letter' | 'tracker' | 'chat' | 'resumes';
 
 export function App() {
-  const { user, loading: authLoading } = useAuth();
+  const { user, loading: authLoading, error: authError } = useAuth();
   const { resumes, selectedResumeId, selectResume, reload: reloadResumes } = useResumes(Boolean(user));
   const { tabState, activeJob, setManualJob, refreshFromTab, extracting, error: jobError } =
     useActiveJob();
@@ -66,14 +66,19 @@ export function App() {
     setOptimizations(null);
     setCoverLetter('');
     setSavedAppJobId(null);
-  }, [activeJob?.url]);
+  }, [activeJob?.url, activeJob?.description, selectedResumeId]);
 
   if (authLoading) {
     return <Spinner label="Checking session..." />;
   }
 
   if (!user) {
-    return <AuthView />;
+    return (
+      <div className="space-y-2 p-3">
+        <ErrorBanner message={authError} onDismiss={() => {}} />
+        <AuthView />
+      </div>
+    );
   }
 
   async function handleRunMatch() {
