@@ -49,6 +49,7 @@ export function App() {
   const [showManualForm, setShowManualForm] = useState(false);
 
   const [analysis, setAnalysis] = useState<MatchAnalysisResult | null>(null);
+  const [analysisContextKey, setAnalysisContextKey] = useState<string | null>(null);
   const [optimizations, setOptimizations] = useState<OptimizationSuggestions | null>(null);
   const [coverLetter, setCoverLetter] = useState('');
 
@@ -159,6 +160,10 @@ export function App() {
   }
 
   function handleOpenSavedApplication(app: ApplicationRecord) {
+    const restoredResumeId = app.resumeId ?? selectedResumeId;
+    if (restoredResumeId && restoredResumeId !== selectedResumeId) {
+      void selectResume(restoredResumeId);
+    }
     setManualJob({
       title: app.title,
       company: app.company,
@@ -187,6 +192,7 @@ export function App() {
     setOptimizations(app.optimizations);
     setCoverLetter(app.coverLetter ?? '');
     setSavedAppJobId(app.jobId);
+    setAnalysisContextKey(`${app.jobUrl}::${app.jdText}::${restoredResumeId ?? ''}`);
     setActiveTab('match');
   }
 
