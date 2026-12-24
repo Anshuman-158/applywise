@@ -6,7 +6,7 @@ export const ExtractedJobSchema = z.object({
   company: z.string().trim().min(1, 'Company name is required').max(160),
   location: z.string().trim().max(160).optional().default('Not specified'),
   description: z.string().trim().min(30, 'Job description is too short').max(40000),
-  url: z.string().url('Valid job URL is required'),
+  url: z.string().url('Valid job URL is required').refine((value) => { const protocol = new URL(value).protocol; return protocol === 'https:' || protocol === 'http:'; }, 'Job URL must use HTTP or HTTPS'),
   platform: z.enum(SUPPORTED_PLATFORMS),
   extractedAt: z.string(),
 });
