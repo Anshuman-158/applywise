@@ -26,17 +26,30 @@ export function CareerChatPanel({ jobId, resumeId, jobTitle }: CareerChatPanelPr
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    let active = true;
+    setMessages([]);
     if (!jobId) {
-      setMessages([]);
-      return;
+      setLoading(false);
+      return () => {
+        active = false;
+      };
     }
     setLoading(true);
     setError(null);
     chatService
       .getHistory(jobId)
-      .then(setMessages)
-      .catch((err) => setError(err instanceof Error ? err.message : 'Failed to load chat'))
-      .finally(() => setLoading(false));
+      .then((history) => {
+        if (active) setMessages(history);
+      })
+      .catch((err) => {
+        if (active) setError(err instanceof Error ? err.message : 'Failed to load chat');
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, [jobId]);
 
   async function sendQuestion(text: string) {
