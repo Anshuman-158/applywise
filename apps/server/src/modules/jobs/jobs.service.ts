@@ -28,7 +28,8 @@ export class JobsService {
   ): Promise<JobRecord> {
     const existing = await this.repo.findByUrl(accessToken, userId, extracted.url);
     if (existing && existing.jdText === extracted.description) {
-      return existing;
+      // Refresh title/company/location even when the job description is unchanged.
+      return this.repo.upsert(accessToken, userId, extracted, existing.structuredJob);
     }
 
     const structuredJob = await analyzeJobDescription({
