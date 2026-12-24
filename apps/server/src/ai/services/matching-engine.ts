@@ -79,8 +79,9 @@ function hasSkillMatch(
   // Match complete skill tokens only; substring matching causes false positives
   // (for example, Java inside JavaScript or C inside C++).
   const rawLower = targetSkill.toLowerCase().trim();
-  const escaped = rawLower.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\$&');
+  const escaped = rawLower.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const pattern = new RegExp(`(?:^|[^a-z0-9+#.])${escaped}(?:$|[^a-z0-9+#.])`, 'i');
+  return pattern.test(corpus.searchableText);
 }
 
 function partitionSkills(
