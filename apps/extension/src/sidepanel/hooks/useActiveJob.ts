@@ -19,14 +19,19 @@ export function useActiveJob() {
   const refreshFromTab = useCallback(async () => {
     setExtracting(true);
     setError(null);
-    const res = await sendRuntimeMessage<TabJobState | null>({ type: 'EXTRACT_ACTIVE_JOB' });
-    setExtracting(false);
-    if (!res.ok) {
-      setError(res.error);
-      return;
+    try {
+      const res = await sendRuntimeMessage<TabJobState | null>({ type: 'EXTRACT_ACTIVE_JOB' });
+      if (!res.ok) {
+        setError(res.error);
+        return;
+      }
+      setManualJob(null);
+      setTabState(res.data);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to extract the active job.');
+    } finally {
+      setExtracting(false);
     }
-    setManualJob(null);
-    setTabState(res.data);
   }, []);
 
   useEffect(() => {
