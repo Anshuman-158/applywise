@@ -88,7 +88,7 @@ function hasSkillMatch(
 
   // Fallback check against full resume text using safe word boundaries for alphanumeric terms
   const rawLower = targetSkill.toLowerCase().trim();
-  const escaped = rawLower.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const escaped = rawLower.replace(/[.*+?^${}()|[\]\\]/g, '\\  const escaped = rawLower.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');');
   const pattern = new RegExp(`(?:^|[^a-z0-9])${escaped}(?:$|[^a-z0-9])`, 'i');
   return pattern.test(corpus.searchableText);
 }
