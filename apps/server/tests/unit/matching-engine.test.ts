@@ -37,6 +37,23 @@ describe('Matching Engine (Deterministic Scoring)', () => {
     expect(result.totalScore).toBeLessThanOrEqual(100);
   });
 
+  it('matches technical skill names as whole tokens', () => {
+    const result = calculateDeterministicMatch({
+      resume: sampleStructuredResume,
+      job: {
+        ...sampleStructuredJob,
+        requiredSkills: ['Java', 'C', 'C++', 'C#', 'Node.js', 'CI/CD'],
+        preferredSkills: [],
+        atsKeywords: [],
+        educationRequirements: [],
+      },
+      rawResumeText: 'JavaScript, C++, C#, Node.js and CI/CD experience.',
+    });
+
+    expect(result.matchedRequiredSkills).toEqual(['C++', 'C#', 'Node.js', 'CI/CD']);
+    expect(result.missingRequiredSkills).toEqual(['Java', 'C']);
+  });
+
   it('produces identical scores on repeated runs for the same inputs', () => {
     const first = calculateDeterministicMatch({
       resume: sampleStructuredResume,
