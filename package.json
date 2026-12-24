@@ -1,0 +1,21 @@
+{
+  "name": "applywise",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@9.15.4",
+  "description": "ApplyWise - AI-Powered Job Application Copilot (Chrome Extension MV3 + Node.js/Express + Gemini + Supabase)",
+  "scripts": {
+    "dev:server": "pnpm --filter @applywise/server dev",
+    "dev:ext": "pnpm --filter @applywise/extension dev",
+    "build": "pnpm -r build",
+    "build:shared": "pnpm --filter @applywise/shared build",
+    "build:server": "pnpm --filter @applywise/server build",
+    "build:ext": "pnpm --filter @applywise/extension build",
+    "test": "pnpm -r test",
+    "typecheck": "pnpm -r typecheck"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=9.0.0"
+  }
+}
