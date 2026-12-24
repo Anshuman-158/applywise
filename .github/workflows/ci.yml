@@ -29,6 +29,8 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Build shared contracts
         run: pnpm build:shared
+      - name: Build shared workspace package
+        run: pnpm build:shared
       - name: Typecheck
         run: pnpm typecheck
         env:
