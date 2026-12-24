@@ -5,7 +5,7 @@ import {
   type ApplicationStatus,
 } from '@applywise/shared';
 import { Calendar, ExternalLink, FolderOpen, Trash2 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { applicationService } from '../../../services/application.service';
 import { Badge } from '../ui/Badge';
 import { Button } from '../ui/Button';
@@ -36,24 +36,31 @@ export function ApplicationTracker({
   const [error, setError] = useState<string | null>(null);
   const [editingNotesId, setEditingNotesId] = useState<string | null>(null);
   const [notesDraft, setNotesDraft] = useState('');
-
-  async function loadApplications(selectedFilter: ApplicationStatus | 'all') {
-    setLoading(true);
-    setError(null);
-    try {
-      const data = await applicationService.list(
-        selectedFilter === 'all' ? undefined : selectedFilter,
-      );
-      setApplications(data);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load applications');
-    } finally {
-      setLoading(false);
-    }
-  }
+  const loadRequestId = useRef(0);
 
   useEffect(() => {
-    void loadApplications(filter);
+    const requestId = ++loadRequestId.current;
+    let active = true;
+    setLoading(true);
+    setError(null);
+
+    applicationService
+      .list(filter === 'all' ? undefined : filter)
+      .then((data) => {
+        if (active && requestId === loadRequestId.current) setApplications(data);
+      })
+      .catch((err: unknown) => {
+        if (active && requestId === loadRequestId.current) {
+          setError(err instanceof Error ? err.message : 'Failed to load applications');
+        }
+      })
+      .finally(() => {
+        if (active && requestId === loadRequestId.current) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
   }, [filter, refreshTrigger]);
 
   async function handleStatusChange(appId: string, status: ApplicationStatus) {
